@@ -1,0 +1,17 @@
+// Cloudflare Worker for the OK Home API (Python + D1).
+// It has no public URL of its own: the Pages site in pages/ forwards /api/* to it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ok-home-api",
+  "main": "src/worker.py",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ok-home",
+      "database_id": "27e64916-8f2e-4175-a7f1-e2945b7755c6"
+    }
+  ]
+}

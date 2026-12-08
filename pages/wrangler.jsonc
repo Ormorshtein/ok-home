@@ -1,0 +1,7 @@
+// Cloudflare Pages site for OK Home: serves ../web and forwards /api/* to the Python Worker.
+{
+  "name": "ok-home",
+  "pages_build_output_dir": "../web",
+  "compatibility_date": "2026-12-08",
+  "services": [{ "binding": "API", "service": "ok-home-api" }]
+}
