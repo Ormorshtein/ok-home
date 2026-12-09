@@ -7,7 +7,9 @@ A shared household app for Or and Kobi, styled like a native iPhone app.
 - **Stock**: items the home must keep in stock, with how often each is bought, how many are left, brand, store, home area and who is responsible. Views: To buy / By store / By area. Items are flagged 3 days before they are due.
 - **People**: pick Or, Kobi or Shared to see that person's items and this month's payments.
 - **Payments**: monthly and bi-monthly bills, who pays each, and how much is paid and left this month.
-- **Setti## How it is built
+- **Configuration**: switch user, reminder window, and the lists of stores, areas and categories.
+
+## How it is built
 
 ```
 web/                     the iPhone-style web app (HTML, CSS, vanilla JS, no build step)

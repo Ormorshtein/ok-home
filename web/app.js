@@ -16,7 +16,7 @@ const DEF={cats:['Dairy','Meat & Fish','Produce','Bakery','Dry Goods','Snacks','
 const FREQ=[[3,'d','Every 3 days'],[1,'w','Weekly'],[2,'w','Every 2 weeks'],[1,'m','Monthly'],[2,'m','Every 2 months'],[3,'m','Every 3 months']];
 const fLabel=(n,u)=>{const p=FREQ.find(f=>f[0]==n&&f[1]==u);if(p)return p[2];const w={d:'day',w:'week',m:'month'}[u]||'day';return n==1?`Every ${w}`:`Every ${n} ${w}s`};
 
-let S={items:[],cfg:{...DEF},me:ls.get('okh-me',null),tab:ls.get('okh-tab','stock'),view:ls.get('okh-view','buy'),pm:'',pays:[],who:'',seg:'all',q:'',only:{stores:true,areas:false,people:true},mode:'loading',err:''};
+let S={items:[],cfg:{...DEF},me:ls.get('okh-me',null),tab:ls.get('okh-tab','stock'),view:ls.get('okh-view','buy'),pm:'',pays:[],who:'',q:'',only:{stores:true,areas:false,people:true},mode:'loading',err:''};
 let draft=null, P=null, toastT=0, pending=0, lastSnap='';
 const API={
  async call(path,opt={}){const r=await fetch('/api/'+path,{headers:{'Content-Type':'application/json'},...opt});if(!r.ok)throw new Error(`${r.status} ${path}`);return r.status===204?null:r.json()},
@@ -52,17 +52,24 @@ function badge(s){
  }
 }
 const byUrg=(a,b)=>{const x=st(a),y=st(b);return ORDER[x.k]-ORDER[y.k]||(x.days??99)-(y.days??99)||a.name.localeCompare(b.name)};
-const av=(u,cl='')=>u?`<span class="av ${esc(u)} ${cl}" aria-hidden="true">${esc(u==='Shared'?'OK':u[0])}</span>`:`<span class="av none ${cl}" aria-hidden="true">?</span>`;
+const PHOTO={Or:'avatars/or.jpg',Kobi:'avatars/kobi.jpg'};
+const av=(u,cl='')=>{
+ if(!u)return `<span class="av none ${cl}" aria-hidden="true">?</span>`;
+ const face=PHOTO[u]?`<img src="${PHOTO[u]}" alt="" decoding="async">`:esc(u==='Shared'?'OK':u[0]);
+ return `<span class="av ${esc(u)} ${cl}" aria-hidden="true">${face}</span>`;
+};
 
-function icon(sz){const k='g'+Math.random().toString(36).slice(2,7);return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="${k}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff5e6"/><stop offset="1" stop-color="#ffd0a0"/></linearGradient><radialGradient id="${k}c" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#f0bd75"/><stop offset=".7" stop-color="#c98336"/><stop offset="1" stop-color="#a9662a"/></radialGradient></defs><rect width="100" height="100" rx="23" fill="url(#${k}b)"/><ellipse cx="50" cy="80" rx="33" ry="4.5" fill="#b0692b" opacity=".22"/><g transform="rotate(-12 33 57)"><circle cx="33" cy="57" r="20" fill="url(#${k}c)"/><circle cx="33" cy="57" r="20" fill="none" stroke="#9a5a22" stroke-width="1.2" opacity=".5"/><g fill="#5a321a"><ellipse cx="26" cy="50" rx="3" ry="2.4"/><ellipse cx="38" cy="47" rx="2.6" ry="2.1"/><ellipse cx="30" cy="63" rx="2.8" ry="2.2"/><ellipse cx="41" cy="61" rx="2.2" ry="1.9"/><ellipse cx="22" cy="59" rx="1.8" ry="1.6"/></g></g><g transform="rotate(12 67 57)"><circle cx="67" cy="57" r="20" fill="url(#${k}c)"/><circle cx="67" cy="57" r="20" fill="none" stroke="#9a5a22" stroke-width="1.2" opacity=".5"/><g fill="#5a321a"><ellipse cx="62" cy="47" rx="2.6" ry="2.1"/><ellipse cx="74" cy="50" rx="3" ry="2.4"/><ellipse cx="59" cy="61" rx="2.2" ry="1.9"/><ellipse cx="70" cy="63" rx="2.8" ry="2.2"/><ellipse cx="78" cy="59" rx="1.8" ry="1.6"/></g></g><path d="M50 36C43.5 31 41.5 27.6 44.2 24.6c2.2-2.4 5-1.4 5.8.8.8-2.2 3.6-3.2 5.8-.8C58.5 27.6 56.5 31 50 36Z" fill="#e5484d"/></svg>`}
+// The app icon: two cookies on a cream tile. mark() is the same cookies without the tile, for use inside the app.
+function icon(sz,tile=true){const k='g'+Math.random().toString(36).slice(2,7);return `<svg viewBox="${tile?'0 0 100 100':'9 19 82 62'}" width="${sz}" height="${tile?sz:Math.round(sz*62/82)}" aria-hidden="true"><defs><linearGradient id="${k}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff5e6"/><stop offset="1" stop-color="#ffd0a0"/></linearGradient><radialGradient id="${k}c" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#f0bd75"/><stop offset=".7" stop-color="#c98336"/><stop offset="1" stop-color="#a9662a"/></radialGradient></defs>${tile?`<rect width="100" height="100" rx="23" fill="url(#${k}b)"/><ellipse cx="50" cy="80" rx="33" ry="4.5" fill="#b0692b" opacity=".22"/>`:''}<g transform="rotate(-12 33 57)"><circle cx="33" cy="57" r="20" fill="url(#${k}c)"/><circle cx="33" cy="57" r="20" fill="none" stroke="#9a5a22" stroke-width="1.2" opacity=".5"/><g fill="#5a321a"><ellipse cx="26" cy="50" rx="3" ry="2.4"/><ellipse cx="38" cy="47" rx="2.6" ry="2.1"/><ellipse cx="30" cy="63" rx="2.8" ry="2.2"/><ellipse cx="41" cy="61" rx="2.2" ry="1.9"/><ellipse cx="22" cy="59" rx="1.8" ry="1.6"/></g></g><g transform="rotate(12 67 57)"><circle cx="67" cy="57" r="20" fill="url(#${k}c)"/><circle cx="67" cy="57" r="20" fill="none" stroke="#9a5a22" stroke-width="1.2" opacity=".5"/><g fill="#5a321a"><ellipse cx="62" cy="47" rx="2.6" ry="2.1"/><ellipse cx="74" cy="50" rx="3" ry="2.4"/><ellipse cx="59" cy="61" rx="2.2" ry="1.9"/><ellipse cx="70" cy="63" rx="2.8" ry="2.2"/><ellipse cx="78" cy="59" rx="1.8" ry="1.6"/></g></g><path d="M50 36C43.5 31 41.5 27.6 44.2 24.6c2.2-2.4 5-1.4 5.8.8.8-2.2 3.6-3.2 5.8-.8C58.5 27.6 56.5 31 50 36Z" fill="#e5484d"/></svg>`}
+const mark=sz=>icon(sz,false);
 const IC={stock:'<path d="M3 4h2.6l2.2 11h10.4l2.1-8H6.6"/><circle cx="9.6" cy="19.4" r="1.4"/><circle cx="16.9" cy="19.4" r="1.4"/>',pay:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',buy:'<path d="M3 4h2.6l2.2 11h10.4l2.1-8H6.6"/><circle cx="9.6" cy="19.4" r="1.4"/><circle cx="16.9" cy="19.4" r="1.4"/>',
  stores:'<path d="M4.5 9 6 4.5h12L19.5 9M4.5 9h15M4.5 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0M5.5 11.5v8h13v-8M10 19.5V15h4v4.5"/>',
  areas:'<path d="M3.5 11 12 4l8.5 7M6 9.4V20h12V9.4M10 20v-5h4v5"/>',
  people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.6 14.6c2.4.2 4 1.9 4.4 4.9"/>',
  settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.1"/><circle cx="9" cy="17" r="2.1"/>'};
-const TABS={stock:'Stock',people:'People',pay:'Payments',settings:'Settings'};
+const TABS={stock:'Stock',people:'People',pay:'Payments',settings:'Configuration'};
 const VIEWS={buy:'To buy',stores:'Store',areas:'Area'};
-const TITLE={buy:'To Buy',stores:'By Store',areas:'Around the House',people:'Who Does What',pay:'Monthly Payments',settings:'Settings'};
+const TITLE={stock:'Inventory',people:'Who Does What',pay:'Monthly Payments',settings:'Configuration'};
 const KEY={stores:'store',areas:'area'};
 
 function signin(){return `<div class="signin"><div class="logo">${icon(136)}</div><h1>OK Home</h1><p>Everything at home, OK. Who's here?</p><div class="who">${USERS.map(u=>`<button data-a="login" data-v="${u}">${av(u)}<span>${u}</span></button>`).join('')}</div></div>`}
@@ -71,8 +78,8 @@ function render(){
  const f=document.activeElement&&document.activeElement.id==='q'?$('#q').selectionStart:null;
  if(!S.me){app.innerHTML=signin();return}
  const t=S.tab,cnt={stock:myCount(),pay:payCount(),people:0},addA=t==='pay'?'padd':'add';
- app.innerHTML=`<header class="top"><button class="ib" data-a="switch" aria-label="Signed in as ${S.me}. Switch user">${av(S.me)}</button><span class="brand">${icon(26)}OK Home</span>${t==='settings'?'<span class="ib"></span>':'<button class="ib" data-a="'+addA+'" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>'}</header>
- <main><h1>${TITLE[t==='stock'?S.view:t]}</h1>${banner()}${controls()}<div id="list">${list()}</div></main>
+ app.innerHTML=`<header class="top"><button class="ib" data-a="switch" aria-label="Signed in as ${S.me}. Switch user">${av(S.me)}</button><span class="brand">${mark(30)}OK Home</span><span class="ib" aria-hidden="true"></span></header>
+ <main><h1>${TITLE[t]}</h1>${banner()}${controls()}<div id="list">${list()}</div></main>
 ${t==='settings'?'':`<button class="fab" data-a="${addA}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${t==='pay'?'Add payment':'Add item'}</button>`}
  <div class="tabs"><nav>${Object.keys(TABS).map(k=>`<button data-a="tab" data-v="${k}" class="${k===t?'on':''}" ${k===t?'aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${TABS[k]}${cnt[k]?`<span class="bd">${cnt[k]}</span>`:''}</button>`).join('')}</nav></div>`;
  if(f!=null){const q=$('#q');q.focus();q.setSelectionRange(f,f)}
@@ -89,8 +96,7 @@ function controls(){
  if(S.tab==='people'){const w=S.who||S.me;return `<div class="seg vseg" role="tablist" aria-label="Person">${['Or','Kobi','Shared'].map(u=>`<button role="tab" aria-selected="${u===w}" class="${u===w?'on':''}" data-a="who" data-v="${u}">${u}</button>`).join('')}</div><label class="tg"><span>Only what's due</span><input id="only" class="sw" type="checkbox" ${S.only.people?'checked':''}></label>`}
  const t=S.view;
  let h=`<div class="seg vseg" role="tablist" aria-label="View">${Object.entries(VIEWS).map(([k,l])=>`<button role="tab" aria-selected="${k===t}" class="${k===t?'on':''}" data-a="view" data-v="${k}">${l}</button>`).join('')}</div><label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" dir="auto" placeholder="Search" value="${esc(S.q)}" aria-label="Search items" autocomplete="off"></label>`;
- if(t==='buy')h+=`<div class="seg" role="tablist">${[['all','Everyone'],['mine','Mine'],['other',other()+"'s"]].map(([k,l])=>`<button role="tab" aria-selected="${S.seg===k}" class="${S.seg===k?'on':''}" data-a="seg" data-v="${k}">${l}</button>`).join('')}</div>`;
- else h+=`<label class="tg"><span>Only items to buy</span><input id="only" class="sw" type="checkbox" ${S.only[t]?'checked':''}></label>`;
+ if(t!=='buy')h+=`<label class="tg"><span>Only items to buy</span><input id="only" class="sw" type="checkbox" ${S.only[t]?'checked':''}></label>`;
  return h;
 }
 function filt(L){const q=S.q.trim().toLowerCase();return q?L.filter(i=>[i.name,i.brand,i.notes,i.category,i.store,i.area].join(' ').toLowerCase().includes(q)):L}
@@ -98,7 +104,7 @@ function row(it){
  const s=st(it),[c,b]=badge(s),q=+it.qty||0;
  return `<li class="row" id="r-${esc(it.id)}"><button class="chk" data-a="buy" data-v="${esc(it.id)}" aria-label="Mark ${esc(it.name)} as bought"><i></i></button><button class="rm" data-a="open" data-v="${esc(it.id)}"><span class="em" aria-hidden="true">${esc(it.emoji||'•')}</span><span class="rt"><b><bdi>${esc(it.name)}</bdi>${it.brand?` <span class="br">· <bdi>${esc(it.brand)}</bdi></span>`:''}</b><small><span class="bdg ${c}">${b}</span><span>${esc(it.area)}<span class="x2"> · ${esc(it.store)}</span></span></small></span><span class="rr"><span class="qty">${q} ${esc(it.unit||'left')}</span></span>${av(it.owner,'s')}</button></li>`;
 }
-function empty(t,s,add){return `<div class="empty">${icon(96)}<b>${t}</b>${s}${add?`<br><button class="add" data-a="${add===2?'padd':'add'}">${add===2?'+ Add a payment':'+ Add your first item'}</button>`:''}</div>`}
+function empty(t,s,add){return `<div class="empty">${mark(120)}<b>${t}</b>${s}${add?`<br><button class="add" data-a="${add===2?'padd':'add'}">${add===2?'+ Add a payment':'+ Add your first item'}</button>`:''}</div>`}
 function list(){
  if(S.mode==='loading')return '';
  if(S.tab==='settings')return settings();
@@ -108,7 +114,6 @@ function list(){
  if(!S.items.length)return empty('Nothing here yet','Add the first thing your home needs.',1);
  if(t==='buy'){
   let L=filt(S.items.filter(needs));
-  if(S.seg==='mine')L=L.filter(i=>i.owner===S.me);else if(S.seg==='other')L=L.filter(i=>i.owner===other());
   return L.length?`<ul class="grp">${L.sort(byUrg).map(row).join('')}</ul>`:empty(S.q?'No matches':'All stocked up',S.q?'Try another search.':'Nothing needs buying right now. OK Home.');
  }
  let L=filt(S.items);if(S.only[t])L=L.filter(needs);
@@ -206,7 +211,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==='close-ov'){if(e.target===b)close();return}
  switch(a){
-  case 'login':S.me=v;ls.set('okh-me',v);S.seg='all';render();break;
+  case 'login':S.me=v;ls.set('okh-me',v);render();break;
   case 'switch':S.me=other();ls.set('okh-me',S.me);render();toast(`Hi ${S.me}!`);break;
   case 'who':S.who=v;render();break;
   case 'tab':if(v==='people')S.pm=ym(today());S.tab=v;ls.set('okh-tab',v);render();scrollTo(0,0);break;
@@ -220,7 +225,6 @@ document.addEventListener('click',e=>{
   case 'pdone':{const p=S.pays.find(x=>x.id===v);if(!p)return close();const prev=clone(p),nx=clone(p),m=$('#pay-m').value;nx.paid=nx.paid||{};nx.paid[m]={by:S.me,d:ds(today()),amt:Math.max(0,+$('#pay-amt').value||0)};close();persist(nx,prev,'payments');toast(`${p.name} paid`,()=>persist(prev,nx,'payments'));break}
   case 'psave':{if(!$('#p-name').value.trim())return;const prev=S.pays.find(x=>x.id===P.id);const d=pcollect();close();persist(d,prev&&clone(prev),'payments');toast(prev?'Saved':`${d.name} added`);break}
   case 'pdel':if(b.dataset.sure){const id=P.id;close();removeIt(id,'payments')}else{b.dataset.sure=1;b.textContent='Tap again to delete'}break;
-  case 'seg':S.seg=v;render();break;
   case 'add':edit(null);break;
   case 'open':edit(v);break;
   case 'buy':{const c=b.classList.contains('chk')?b:null;if(c)c.classList.add('done');setTimeout(()=>{if(c)c.classList.remove('done');buySheet(v)},c?180:0);break}
@@ -362,6 +366,5 @@ function connect(){
  load();setInterval(load,POLL_MS);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
-const fav=document.createElement('link');fav.rel='icon';fav.href='data:image/svg+xml,'+encodeURIComponent(icon(64).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));document.head.appendChild(fav);
 render();connect();
 }

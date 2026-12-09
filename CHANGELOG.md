@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Home screen icon.** Adding the site to your home screen now shows the two-cookies icon, on iPhone and Android.
+- **Or and Kobi avatars.** Each person now has their own cartoon portrait in place of a coloured letter. It's shown large on the "Who's here?" screen and small in the top bar, item and payment rows, the People tab and Configuration. Shared and unassigned keep their badges.
+
+### Changed
+- The Stock tab's title is now **Inventory** in every view. The view switcher below it still shows To buy, Store or Area.
+- **Settings** is renamed **Configuration**.
+- The top bar shows just the two cookies next to "OK Home", without the square tile behind them. Empty screens use the same mark.
+- The tab bar is centred. It had room for five tabs, which left an empty gap after the last one.
+
+### Removed
+- The **+** button in the top-right corner. Use the **+ Add item** / **+ Add payment** button at the bottom.
+- The Everyone / Mine / Kobi's filter in Stock → To buy. To buy now always lists everything the home needs, and the People tab is where you see one person's items.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added
