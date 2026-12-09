@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- **Home screen icon.** Adding the site to your home screen now shows the two-cookies icon, on iPhone and Android.
+- **Home screen icon.** Adding the site to your home screen now shows the hand-drawn icon of two sleepy cookies sharing a heart (from `assets/icon.JPG`), on iPhone and Android.
 - **Or and Kobi avatars.** Each person now has their own cartoon portrait in place of a coloured letter. It's shown large on the "Who's here?" screen and small in the top bar, item and payment rows, the People tab and Configuration. Shared and unassigned keep their badges.
 
 ### Changed
